@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo Inspirado em Subway Surfers</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #87CEEB; /* Céu azul */
+        }
+
+        #gameCanvas {
+            display: block;
+            margin: 0 auto;
+            background-color: #fff; /* Cor do chão */
+            border: 2px solid #000;
+        }
+
+        .score {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 24px;
+            color: #000;
+        }
+
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 36px;
+            color: #FF0000;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas" width="400" height="600"></canvas>
+    <div class="score">Pontuação: <span id="score">0</span></div>
+    <div class="game-over" id="gameOver">Game Over!</div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreDisplay = document.getElementById('score');
+        const gameOverDisplay = document.getElementById('gameOver');
+
+        let player = { x: 50, y: 500, width: 40, height: 40, speed: 5 };
+        let obstacles = [];
+        let score = 0;
+        let gameInterval;
+        let isGameOver = false;
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowUp') {
+                player.y -= player.speed * 2; // Pular
+            } else if (event.key === 'ArrowDown') {
+                player.y += player.speed * 2; // Abaixar
+            } else if (event.key === 'ArrowLeft') {
+                player.x -= player.speed; // Mover para a esquerda
+            } else if (event.key === 'ArrowRight') {
+                player.x += player.speed; // Mover para a direita
+            }
+        });
+
+        function createObstacle() {
+            const obstacle = {
+                x: Math.random() * (canvas.width - 40),
+                y: 0,
+                width: 40,
+                height: 40,
+                speed: 3
+            };
+            obstacles.push(obstacle);
+        }
+
+        function updateObstacles() {
+            for (let i = 0; i < obstacles.length; i++) {
+                obstacles[i].y += obstacles[i].speed;
+
+                // Verifica colisão
+                if (player.x < obstacles[i].x + obstacles[i].width &&
+                    player.x + player.width > obstacles[i].x &&
+                    player.y < obstacles[i].y + obstacles[i].height &&
+                    player.y + player.height > obstacles[i].y) {
+                    endGame();
+                }
+
+                // Remove obstáculos que saíram da tela
+                if (obstacles[i].y > canvas.height) {
+                    obstacles.splice(i, 1);
+                    score++;
+                    scoreDisplay.textContent = score;
+                }
+            }
+        }
+
+        function endGame() {
+            clearInterval(gameInterval);
+            isGameOver = true;
+            gameOverDisplay.style.display = 'block';
+        }
+
+        function drawPlayer() {
+            ctx.fillStyle = '#FF0000'; // Cor do jogador
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+        }
+
+        function drawObstacles() {
+            ctx.fillStyle = '#000'; // Cor dos obstáculos
+            for (const obstacle of obstacles) {
+                ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+            }
+        }
+
+        function update() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawPlayer();
+            drawObstacles();
+            updateObstacles();
+        }
+
+        function startGame() {
+            gameInterval = setInterval(update, 100);
+            setInterval(createObstacle, 2000); // Cria um novo obstáculo a cada 2 segundos
+        }
+
+        startGame();
+    </script>
+</body>
+</html>
